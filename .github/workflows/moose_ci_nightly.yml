@@ -1,0 +1,40 @@
+name: MooseCI nightly report
+
+on:
+  schedule:
+    - cron: '0 0 * * *'   # every day at midnight UTC
+  workflow_dispatch:       # also run it by hand from the Actions tab
+
+permissions:
+  contents: write          # push the moose-ci-report branch
+  actions: write           # upload the report artifact
+
+concurrency:
+  group: moose-ci-pages    # never two publications at the same time
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT_PATH: .      # same value as project-path below
+    steps:
+      - uses: actions/checkout@v4
+      - uses: moosetechnology/setup-MooseCI@v2
+        with:
+          project-path: ${{ env.PROJECT_PATH }}
+          project-language: java
+          comment-on-pr: false
+      - name: Prepare the site
+        run: |
+          SITE="$RUNNER_TEMP/site"
+          mkdir -p "$SITE"
+          cp -R "$PROJECT_PATH/.moose-ci/report/." "$SITE/"
+          # The latest HTML report becomes the home page
+          cp "$(ls -t "$SITE"/report-*.html | head -1)" "$SITE/index.html"
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ${{ runner.temp }}/site
+          publish_branch: moose-ci-report
+          force_orphan: true          # the branch only holds the latest report
+          commit_message: MooseCI nightly report
