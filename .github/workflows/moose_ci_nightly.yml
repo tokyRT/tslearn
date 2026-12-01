@@ -22,7 +22,7 @@ jobs:
       - uses: moosetechnology/setup-MooseCI@v2
         with:
           project-path: ${{ env.PROJECT_PATH }}
-          project-language: java
+          project-language: python
           comment-on-pr: false
       - name: Prepare the site
         run: |
