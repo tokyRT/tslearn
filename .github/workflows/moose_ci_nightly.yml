@@ -19,7 +19,7 @@ jobs:
       PROJECT_PATH: ./tslearn     # same value as project-path below
     steps:
       - uses: actions/checkout@v4
-      - uses: moosetechnology/setup-MooseCI@v2
+      - uses: moosetechnology/setup-MooseCI@v2.3.0
         with:
           project-path: ${{ env.PROJECT_PATH }}
           project-language: python
